@@ -109,6 +109,23 @@ describe("mockapi-cli server", () => {
     expect(page2[0].id).toBe(3);
   });
 
+  it("combines inclusive numeric ranges and exclusions before pagination", async () => {
+    const { baseUrl } = await startTestServer();
+    const response = await fetch(
+      `${baseUrl}/posts?views_gte=10&views_lte=30&author_ne=Rohan&_sort=views&_order=desc&_limit=1`,
+    );
+    expect(response.headers.get("x-total-count")).toBe("2");
+    expect((await response.json()).map((post: { id: number }) => post.id)).toEqual([3]);
+
+    for (const query of ["views_ne=30", "views_gte=9"]) {
+      const result = await fetch(`${baseUrl}/posts?${query}`);
+      expect((await result.json()).length).toBe(query === "views_ne=30" ? 2 : 3);
+    }
+    for (const query of ["views_lte=invalid", "views_gte=", "missing_ne=0"]) {
+      expect(await (await fetch(`${baseUrl}/posts?${query}`)).json()).toEqual([]);
+    }
+  });
+
   it("supports singleton object resources (GET, PATCH, PUT)", async () => {
     const { baseUrl } = await startTestServer();
 
