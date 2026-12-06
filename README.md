@@ -10,7 +10,7 @@ Spin up a fake REST API server from any `db.json` file in seconds using pure Nod
 - CLI flags for `--port`, `--delay <ms>`, `--cors`, and `--no-persist` (in-memory only).
 - Atomic disk persistence when `--no-persist` is not set, plus clear JSON `400`/`404` errors.
 
-![demo](docs/demo.gif) <!-- TODO: add screenshot/GIF -->
+![mockapi-cli demo](docs/demo.svg)
 
 ## Install
 
