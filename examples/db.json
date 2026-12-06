@@ -1,0 +1,15 @@
+{
+  "posts": [
+    { "id": 1, "title": "Hello World", "authorId": 1, "views": 120 },
+    { "id": 2, "title": "Mock API Guide", "authorId": 2, "views": 45 },
+    { "id": 3, "title": "TypeScript Tips", "authorId": 1, "views": 300 }
+  ],
+  "users": [
+    { "id": 1, "name": "Asha", "role": "admin" },
+    { "id": 2, "name": "Rohan", "role": "editor" }
+  ],
+  "profile": {
+    "siteName": "Demo Blog",
+    "version": "1.0.0"
+  }
+}
