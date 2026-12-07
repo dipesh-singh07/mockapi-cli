@@ -55,9 +55,17 @@ function filterItems(items: Record<string, unknown>[], searchParams: URLSearchPa
 
   for (const [key, value] of searchParams.entries()) {
     if (RESERVED_QUERY_KEYS.has(key)) continue;
+    const suffix = /_(gte|lte|ne)$/.exec(key);
+    const operator = suffix?.[1];
+    const fieldName = suffix ? key.slice(0, suffix.index) : key;
+    const bound = value.trim() === "" ? NaN : Number(value);
     result = result.filter((item) => {
-      const field = item[key];
-      return field !== undefined && String(field) === value;
+      if (!Object.prototype.hasOwnProperty.call(item, fieldName)) return false;
+      const field = item[fieldName];
+      if (operator === "ne") return String(field) !== value;
+      if (!operator) return String(field) === value;
+      if (typeof field !== "number" || !Number.isFinite(bound)) return false;
+      return operator === "gte" ? field >= bound : field <= bound;
     });
   }
 

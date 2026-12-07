@@ -40,6 +40,8 @@ mockapi listening on http://localhost:3000
 Try a few requests:
 
 ```bash
+# Inclusive numeric bounds and field exclusion can be combined.
+curl "http://localhost:3000/posts?views_gte=10&views_lte=100&author_ne=Rohan"
 curl "http://localhost:3000/posts?_sort=views&_order=desc&_page=1&_limit=2"
 curl -X POST http://localhost:3000/posts -H "Content-Type: application/json" -d '{"title":"New Post","authorId":1,"views":0}'
 curl -X PATCH http://localhost:3000/profile -H "Content-Type: application/json" -d '{"version":"1.0.1"}'
