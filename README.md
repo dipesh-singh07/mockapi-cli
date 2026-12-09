@@ -7,7 +7,7 @@ Spin up a fake REST API server from any `db.json` file in seconds using pure Nod
 - Exposes `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` for every top-level array in `db.json`.
 - Supports singleton object resources (`GET`, `PUT`, `PATCH`), e.g. `/profile`.
 - Query helpers: field filtering (`?authorId=1`), full-text search (`?q=tips`), sorting (`?_sort=views&_order=desc`), and pagination (`?_page=1&_limit=2` with `X-Total-Count` header).
-- CLI flags for `--port`, `--delay <ms>`, `--cors`, and `--no-persist` (in-memory only).
+- CLI flags for `--port`, `--delay <ms>`, `--cors`, `--no-persist` (in-memory only), and `--routes <file>` (custom URL path rewriting).
 - Atomic disk persistence when `--no-persist` is not set, plus clear JSON `400`/`404` errors.
 
 ![mockapi-cli demo](docs/demo.svg)

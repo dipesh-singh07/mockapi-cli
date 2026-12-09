@@ -1,4 +1,5 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from "node:http";
+import { compileRoutes, loadRoutesFile, rewriteUrl, RouteTable } from "./routes.js";
 import { DbStore, isPlainObject } from "./store.js";
 
 export interface MockServerOptions {
@@ -6,6 +7,8 @@ export interface MockServerOptions {
   delayMs?: number;
   cors?: boolean;
   persist?: boolean;
+  routes?: RouteTable;
+  routesPath?: string;
 }
 
 const RESERVED_QUERY_KEYS = new Set(["_page", "_limit", "_sort", "_order", "q"]);
@@ -92,6 +95,11 @@ export function createMockServer(options: MockServerOptions): { server: Server; 
   const store = new DbStore(options.dbPath, options.persist ?? true);
   const delayMs = options.delayMs ?? 0;
   const cors = options.cors ?? false;
+  const routeTable: RouteTable = {
+    ...(options.routesPath ? loadRoutesFile(options.routesPath) : {}),
+    ...(options.routes ?? {}),
+  };
+  const compiledRoutes = compileRoutes(routeTable);
 
   const server = createServer(async (req, res) => {
     if (cors) applyCorsHeaders(res);
@@ -106,7 +114,7 @@ export function createMockServer(options: MockServerOptions): { server: Server; 
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
 
-    const url = new URL(req.url || "/", "http://localhost");
+    const url = rewriteUrl(new URL(req.url || "/", "http://localhost"), compiledRoutes);
     const segments = url.pathname.split("/").filter(Boolean);
     const method = (req.method || "GET").toUpperCase();
 

@@ -6,11 +6,12 @@ function printHelp(): void {
   console.log(`Usage: mockapi <db.json> [options]
 
 Options:
-  --port <num>     Port to listen on (default: 3000)
-  --delay <ms>     Artificial response delay in ms (default: 0)
-  --cors           Enable permissive CORS headers + OPTIONS
-  --no-persist     Keep writes in memory without modifying db.json
-  --help, -h       Show this help message`);
+  --port <num>      Port to listen on (default: 3000)
+  --delay <ms>      Artificial response delay in ms (default: 0)
+  --cors            Enable permissive CORS headers + OPTIONS
+  --no-persist      Keep writes in memory without modifying db.json
+  --routes <file>   JSON file mapping custom URL patterns to resource paths
+  --help, -h        Show this help message`);
 }
 
 interface CliArgs {
@@ -19,6 +20,7 @@ interface CliArgs {
   delayMs: number;
   cors: boolean;
   persist: boolean;
+  routesPath?: string;
 }
 
 function parseArgs(argv: string[]): CliArgs | null {
@@ -27,6 +29,7 @@ function parseArgs(argv: string[]): CliArgs | null {
   let delayMs = 0;
   let cors = false;
   let persist = true;
+  let routesPath: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -37,6 +40,12 @@ function parseArgs(argv: string[]): CliArgs | null {
       cors = true;
     } else if (arg === "--no-persist") {
       persist = false;
+    } else if (arg === "--routes") {
+      const val = argv[++i];
+      if (!val || val.startsWith("-")) {
+        throw new Error("Missing <routes.json> path for --routes.");
+      }
+      routesPath = resolve(val);
     } else if (arg === "--port") {
       const val = Number(argv[++i]);
       if (!Number.isInteger(val) || val < 0 || val > 65535) {
@@ -62,7 +71,7 @@ function parseArgs(argv: string[]): CliArgs | null {
     throw new Error("Missing <db.json> path. Run with --help for usage.");
   }
 
-  return { dbPath: resolve(dbPath), port, delayMs, cors, persist };
+  return { dbPath: resolve(dbPath), port, delayMs, cors, persist, routesPath };
 }
 
 try {
